@@ -124,6 +124,9 @@
     .dr-foot{display:flex;gap:.6rem;padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid rgba(0,194,255,.28)}
     .btn,.btn2{flex:1;padding:.65rem 1rem;border-radius:.7rem;font-size:.85rem;transition:background .2s,transform .1s,filter .2s}
     .btn{background:linear-gradient(135deg,#7BEFFF,#00C2FF);color:#001F2E;font-weight:800}
+    .pay-btn{position:relative;transition:border-radius .25s,min-width .25s}
+    .pay-btn.morph{border-radius:999px;color:transparent!important;pointer-events:none}
+    .pay-btn.morph::after{content:"";position:absolute;inset:0;margin:auto;width:1.2rem;height:1.2rem;border:2.5px solid #001F2E;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
     .btn:hover{filter:brightness(1.06)}.btn:active,.btn2:active{transform:scale(.98)}.btn:disabled{opacity:.5}
     .btn2{background:#fff;border:1px solid rgba(0,126,167,.45);color:#003E5C;font-weight:600}
     .btn2:hover{background:#E6FCFF}
@@ -485,7 +488,7 @@
       <div x-show="tab === 'tagihan' && sel.length" class="fixed left-0 right-0 z-[35] px-4 flex justify-center pointer-events-none" :style="isNarrow ? 'bottom:calc(4.9rem + env(safe-area-inset-bottom))' : 'bottom:1.2rem'" style="display:none">
         <div class="pointer-events-auto w-full max-w-xl bumdes-gradient text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between gap-3 border border-[#7BEFFF]/40">
           <div><p class="text-[10px] font-bold uppercase text-[#7BEFFF]" x-text="sel.length + ' bulan dipilih'"></p><p class="text-lg font-extrabold whitespace-nowrap" x-text="rp(selTotal)"></p></div>
-          <button type="button" class="btn" style="flex:none" :disabled="busy" @click="bayar()"><i class="fa-solid fa-credit-card mr-1.5"></i>Bayar</button></div></div>
+          <button type="button" class="btn pay-btn" :class="busy && 'morph'" style="flex:none" :disabled="busy" @click="bayar()"><i class="fa-solid fa-credit-card mr-1.5"></i>Bayar</button></div></div>
 
       <!-- RIWAYAT -->
       <div x-show="tab === 'riwayat'" class="space-y-4" style="display:none">
