@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portal Pelanggan — BUMDesa Mitra Sejahtera</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Alpine.js untuk Interaksi UI & Sesi -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- Chart.js untuk Grafik -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- FontAwesome untuk Icon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            bumdes: {
+              dark: '#003E5C',
+              mid: '#007EA7',
+              gold: '#7BEFFF',
+              cream: '#E6FCFF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script>try{if(localStorage.getItem('bumdes_pelanggan'))document.documentElement.classList.add('has-session')}catch(e){}</script>
+  <style>
+    [x-cloak]{display:none!important}
+    html.has-session #login-section{display:none!important}
+    html.has-session #loading-overlay[x-cloak]{display:flex!important}
+    .stat-box{flex:1 1 0;min-width:0;container-type:inline-size}
+    .stat-value{font-size:clamp(.8rem,8.6cqw,1.5rem);white-space:nowrap;line-height:1.3}
+    body{background-color:#E6FCFF;-webkit-tap-highlight-color:transparent}
+    .bumdes-gradient{background:linear-gradient(135deg,#001F2E 0%,#003E5C 55%,#007EA7 100%)}
+    .bumdes-hero-gradient{background:radial-gradient(circle at 12% 18%,rgba(0,194,255,.38),transparent 38%),radial-gradient(circle at 88% 82%,rgba(0,194,255,.32),transparent 38%),linear-gradient(135deg,#001F2E,#003E5C 60%,#007EA7)}
+    .bumdes-gold-gradient{background:linear-gradient(135deg,#7BEFFF 0%,#00C2FF 100%)}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#E6FCFF}
+    ::-webkit-scrollbar-thumb{background:#00C2FF;border-radius:999px}::-webkit-scrollbar-thumb:hover{background:#007EA7}
+    .glass-dark{background:rgba(0,31,46,.94);backdrop-filter:blur(14px);border:1px solid rgba(0,194,255,.45);box-shadow:0 0 28px rgba(0,194,255,.28)}
+    .modal-panel{background:#fff;border:1px solid rgba(0,194,255,.4);box-shadow:0 25px 60px -12px rgba(0,31,46,.65),0 0 40px rgba(0,194,255,.2)}
+    .modal-side{box-shadow:-10px 0 60px rgba(0,194,255,.28);border-left:1px solid rgba(0,194,255,.4)}
+    @keyframes slideInRight{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+    @keyframes slideSide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+    @keyframes popIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .toast-enter{animation:slideInRight .3s cubic-bezier(.16,1,.3,1) forwards}
+    .anim-slide{animation:slideSide .3s cubic-bezier(.16,1,.3,1)}
+    .anim-pop{animation:popIn .25s cubic-bezier(.16,1,.3,1)}
+    @keyframes tkFill{0%{transform:translateY(56px)}100%{transform:translateY(-4px)}}
+    @keyframes tkWave{to{transform:translateX(-40px)}}
+    @keyframes tkDrop{0%{transform:translateY(0);opacity:0}10%{opacity:1}68%{transform:translateY(7px);opacity:1}72%,100%{transform:translateY(7px);opacity:0}}
+    @keyframes tkRipple{0%,70%{transform:scale(.3);opacity:0}73%{opacity:.9}100%{transform:scale(3.2);opacity:0}}
+    .tk-water{animation:tkFill 3s ease-in-out infinite alternate}
+    .tk-wave{animation:tkWave 1s linear infinite}
+    .tk-drop{animation:tkDrop 1s ease-in infinite}
+    .tk-ripple{transform-box:fill-box;transform-origin:center;animation:tkRipple 1s ease-out infinite}
+    .login-btn{display:block;margin-left:auto;margin-right:auto;position:relative;transition:width .3s cubic-bezier(.3,.9,.3,1),border-radius .3s,color .15s}
+    .login-btn.morph{border-radius:999px;color:transparent!important;pointer-events:none}
+    .login-btn.morph::after{content:"";position:absolute;inset:0;margin:auto;width:1.2rem;height:1.2rem;border:2.5px solid #001F2E;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+    .ring{width:64px;height:64px;border-radius:50%;border:3px solid rgba(123,239,255,.2);border-top-color:#00C2FF;animation:spin 1s linear infinite;box-shadow:0 0 20px rgba(0,194,255,.5)}
+
+    /* =====================================================================
+       TAMPILAN GAYA E-COMMERCE, PALET BUMDesa
+       #001F2E  #003E5C  #007EA7  #00C2FF  #7BEFFF  #E6FCFF
+       ===================================================================== */
+    body{background:radial-gradient(circle at 12% 8%,rgba(0,194,255,.20),transparent 42%),radial-gradient(circle at 90% 88%,rgba(0,126,167,.18),transparent 45%),#E6FCFF;background-attachment:fixed}
+    .disp,.stat-num,.dr-title,.hero b,.stat b{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif}
+
+    /* 1. TAB LIQUID */
+    .nosb{scrollbar-width:none}.nosb::-webkit-scrollbar{display:none}
+    #goow{position:absolute;left:0;top:0;width:0;height:0;filter:url(#goo);pointer-events:none}
+    #goow i{position:absolute;border-radius:999px;background:linear-gradient(135deg,#7BEFFF,#00C2FF 60%,#7BEFFF)}
+    #goow .a{transition:left .38s cubic-bezier(.3,.9,.3,1),width .38s}
+    #goow .b{transition:left .65s cubic-bezier(.5,0,.2,1),width .65s}
+    .tab{position:relative;z-index:1;padding:.5rem 1rem;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap;color:#ffffffcc;transition:color .35s,background .2s}
+    .tab:hover:not(.on){background:rgba(123,239,255,.16);color:#fff}
+    .tab.on{color:#001F2E}
+    .tab:focus-visible{outline:2px solid #7BEFFF;outline-offset:1px}
+
+    /* 3. METRIC CARD */
+    .kpi{position:relative;overflow:hidden;background:#fff;border:1px solid rgba(0,194,255,.45);border-radius:1rem;padding:.85rem;box-shadow:0 8px 24px rgba(0,31,46,.10),0 0 18px rgba(0,194,255,.20);transition:transform .2s,box-shadow .2s}
+    .kpi:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,31,46,.14),0 0 22px rgba(0,194,255,.35)}
+    @media(min-width:640px){.kpi{padding:1rem}}
+    .kpi .ic{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.8rem;flex:none;font-size:1.05rem}
+    .t0{color:#007EA7;background:rgba(0,126,167,.13)}.t1{color:#003E5C;background:rgba(0,62,92,.11)}
+    .t2{color:#0077B6;background:rgba(0,194,255,.18)}.t3{color:#005f73;background:rgba(123,239,255,.45)}
+    .tx{color:#be123c;background:#ffe4e6}
+    .stat-num{font-weight:700;color:#001F2E;line-height:1.25;margin-top:.25rem;overflow-wrap:anywhere;font-size:1.1rem}
+    .stat-num.long{font-size:.92rem}
+    @media(min-width:640px){.stat-num{font-size:1.5rem}.stat-num.long{font-size:1.1rem}}
+    .dlt{display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;padding:.1rem .5rem;font-weight:700}
+    .dlt.up{background:#d1fae5;color:#047857}.dlt.dn{background:#ffe4e6;color:#be123c}
+
+    /* 2. MODAL SLIDE: bottom sheet (ponsel), panel kanan (tablet/desktop) */
+    .dr{position:fixed;inset:0;z-index:50;visibility:hidden;transition:visibility 0s linear .36s}
+    .dr.is-open{visibility:visible;transition:none}
+    .dr-bg{position:absolute;inset:0;background:rgba(0,31,46,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .3s}
+    .dr.is-open .dr-bg{opacity:1}
+    .dr-panel{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;max-height:92vh;max-height:92dvh;overflow:hidden;background:#F1FCFE;border-radius:1.5rem 1.5rem 0 0;box-shadow:0 -12px 48px rgba(0,31,46,.35);transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.9,.25,1)}
+    .dr.is-open .dr-panel{transform:none}
+    .dr-head{padding:.55rem 1rem 1rem;color:#E6FCFF;touch-action:none;background:radial-gradient(circle at 92% 0,rgba(123,239,255,.45),transparent 45%),radial-gradient(circle at 0 100%,rgba(0,194,255,.28),transparent 50%),linear-gradient(135deg,#001F2E,#007EA7)}
+    .grab{display:block;width:2.6rem;height:.28rem;border-radius:99px;background:#ffffff66;margin:0 auto .7rem}
+    .dr-sub{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7BEFFF;min-height:1em;overflow-wrap:anywhere}
+    .dr-title{font-size:1.3rem;font-weight:700;line-height:1.2;margin-top:.15rem;overflow-wrap:anywhere}
+    .xbtn{flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:#ffffff1f;color:#fff;transition:.15s}
+    .xbtn:hover{background:#ffffff40;transform:rotate(90deg)}.xbtn:focus-visible{outline:2px solid #7BEFFF;outline-offset:2px}
+    .dr-form{display:flex;flex-direction:column;flex:1;min-height:0}
+    .dr-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:1rem;display:flex;flex-direction:column;gap:.85rem;font-size:.85rem}
+    .dr-body>*{flex:none}
+    .dr.is-open .dr-body>*,.dr.is-open .dr-body>template+*{animation:fdUp .4s both .08s}
+    .dr.is-open .dr-body>*:nth-child(2){animation-delay:.14s}.dr.is-open .dr-body>*:nth-child(3){animation-delay:.2s}.dr.is-open .dr-body>*:nth-child(n+4){animation-delay:.26s}
+    @keyframes fdUp{from{opacity:0;transform:translateY(10px)}}
+    .dr-foot{display:flex;gap:.6rem;padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid rgba(0,194,255,.28)}
+    .btn,.btn2{flex:1;padding:.65rem 1rem;border-radius:.7rem;font-size:.85rem;transition:background .2s,transform .1s,filter .2s}
+    .btn{background:linear-gradient(135deg,#7BEFFF,#00C2FF);color:#001F2E;font-weight:800}
+    .btn:hover{filter:brightness(1.06)}.btn:active,.btn2:active{transform:scale(.98)}.btn:disabled{opacity:.5}
+    .btn2{background:#fff;border:1px solid rgba(0,126,167,.45);color:#003E5C;font-weight:600}
+    .btn2:hover{background:#E6FCFF}
+    .btn.dark{background:#003E5C;color:#fff}.btn.danger{background:#e11d48;color:#fff}
+    @media(min-width:640px){.dr-panel{left:auto;top:0;width:32rem;max-height:none;border-radius:1.5rem 0 0 1.5rem;transform:translateX(100%)}.grab{display:none}.dr-head{padding-top:1.1rem}.dr-body{padding:1.1rem 1.2rem}}
+    body:has(.dr.is-open){overflow:hidden}
+
+    /* Kartu sorotan di dalam modal */
+    .hero{position:relative;overflow:hidden;border-radius:1.1rem;padding:1rem 1.1rem;background:linear-gradient(135deg,#00C2FF,#7BEFFF 62%,#E6FCFF);color:#001F2E;box-shadow:0 10px 26px rgba(0,194,255,.30)}
+    .hero::after{content:"";position:absolute;right:-1.6rem;top:-1.6rem;width:6.5rem;height:6.5rem;border-radius:50%;background:#ffffff55}
+    .hero small{display:block;font-size:.75rem;font-weight:700;opacity:.75}
+    .hero b{display:block;position:relative;z-index:1;font-size:1.9rem;line-height:1.15;margin-top:.15rem;overflow-wrap:anywhere}
+    .hero em{display:inline-block;position:relative;z-index:1;margin-top:.5rem;font-style:normal;font-size:.72rem;font-weight:700;padding:.15rem .6rem;border-radius:999px;background:#001F2E;color:#7BEFFF}
+    .hero.warn em{background:#be123c;color:#fff}
+    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+    .stat{border-radius:.95rem;padding:.7rem .8rem;border:1px solid rgba(0,126,167,.22)}
+    .stat small{display:block;font-size:.7rem;font-weight:600;color:#334155}
+    .stat b{display:block;margin-top:.15rem;font-size:1.05rem;overflow-wrap:anywhere}
+    .dsec{background:#fff;border:1px solid rgba(0,194,255,.28);border-radius:1rem;padding:0 .9rem .35rem}
+    .dsec h3{display:flex;align-items:center;gap:.45rem;padding:.75rem 0 .35rem;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#007EA7}
+    .dl{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.55rem 0;border-top:1px dashed rgba(0,126,167,.28)}
+    .dl span{color:#64748b;flex:none}.dl b{font-weight:700;text-align:right;overflow-wrap:anywhere;color:#001F2E}
+    .dl.hl b{background:#7BEFFF;padding:.05rem .55rem;border-radius:.45rem}
+    mark{background:#7BEFFF;color:inherit;border-radius:.2rem}
+
+    /* 4. FORM ISIAN */
+    .fsec{background:#fff;border:1px solid rgba(0,194,255,.28);border-radius:1rem;padding:1rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+    .fsec>h3{grid-column:1/-1;display:flex;align-items:center;gap:.45rem;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#007EA7}
+    .fl{display:block;font-size:.8rem;color:#475569;min-width:0}.fl>span{display:block;margin-bottom:.25rem}.full{grid-column:1/-1}
+    .inp,main input:not([type=hidden]):not([type=checkbox]),main select{border:1px solid rgba(0,126,167,.35);border-radius:.65rem;background:#F5FDFF;min-width:0;transition:border-color .2s,box-shadow .2s,background .2s}
+    .inp{display:block;width:100%;padding:.55rem .7rem;font-size:.875rem;color:#001F2E;font-weight:500}
+    .inp:focus,main input:focus,main select:focus{outline:2px solid #00C2FF;outline-offset:2px;border-color:#007EA7;background:#fff}
+    .inp[readonly]{background:#E6FCFF;border-style:dashed;color:#003E5C;font-weight:700}
+    .cbl{position:absolute;z-index:30;left:0;right:0;top:calc(100% + .25rem);max-height:14rem;overflow-y:auto;background:#fff;border:1px solid rgba(0,194,255,.5);border-radius:.8rem;box-shadow:0 14px 34px rgba(0,31,46,.2);padding:.25rem;overscroll-behavior:contain}
+    .cbo{display:flex;width:100%;justify-content:space-between;align-items:center;gap:.75rem;padding:.5rem .65rem;border-radius:.55rem;text-align:left;cursor:pointer}
+    .cbo:hover,.cbo:focus-visible{background:rgba(0,194,255,.14)}
+    @media(max-width:639px){.inp{font-size:16px}}
+
+    /* Login: bingkai neon bergradasi */
+    .lbox{width:min(100%,24rem);padding:2px;border-radius:2rem;background:linear-gradient(135deg,#7BEFFF,#00C2FF,#E6FCFF,#007EA7,#7BEFFF);background-size:300% 300%;animation:neon 6s ease infinite;box-shadow:0 0 45px rgba(0,194,255,.55)}
+    @keyframes neon{50%{background-position:100% 100%}}
+    .lin{border-radius:calc(2rem - 2px);background:rgba(0,31,46,.95);padding:1.75rem 1.5rem 1.5rem;color:#E6FCFF}
+    .lin label{display:block;font-size:.78rem;font-weight:700;color:#7BEFFF;margin-bottom:.3rem}
+    .linp{display:block;width:100%;padding:.7rem .85rem;border-radius:.8rem;border:1px solid rgba(123,239,255,.35);background:#ffffff12;color:#E6FCFF;font-size:1rem;font-weight:500;transition:border-color .2s,box-shadow .2s}
+    .linp::placeholder{color:#E6FCFF66}
+    .linp:focus{outline:none;border-color:#7BEFFF;box-shadow:0 0 0 3px rgba(0,194,255,.35),0 0 18px rgba(0,194,255,.35)}
+
+    @media (prefers-reduced-motion:reduce){.tab,#goow i,.dr-panel,.dr-bg,.kpi,.dr-body>*,.lbox{animation:none!important;transition:none!important}}
+
+    /* ===== OPERATOR: CATAT METER (mobile-first) ===== */
+    .op-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:1rem;padding:1.1rem;border-radius:1.5rem;color:#E6FCFF;background:radial-gradient(circle at 92% 0,rgba(123,239,255,.4),transparent 48%),linear-gradient(135deg,#001F2E,#003E5C 60%,#007EA7);box-shadow:0 14px 34px rgba(0,31,46,.28),0 0 24px rgba(0,194,255,.22)}
+    .op-gauge{position:relative;flex:none;width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid rgba(123,239,255,.65);background:rgba(0,31,46,.55);box-shadow:0 0 22px rgba(0,194,255,.45)}
+    .op-water{position:absolute;left:0;right:0;bottom:0;min-height:0;background:linear-gradient(#00C2FF,#007EA7);transition:height 1s cubic-bezier(.2,.9,.25,1)}
+    .op-water::before{content:"";position:absolute;left:0;top:-9px;width:calc(100% + 40px);height:18px;background:radial-gradient(circle at 10px 18px,#00C2FF 9px,transparent 10px) repeat-x;background-size:20px 18px;animation:tkWave 1s linear infinite}
+    .op-pct{position:absolute;inset:0;display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.45rem;color:#fff;text-shadow:0 1px 8px rgba(0,31,46,.9)}
+    .op-chip{flex:none;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .85rem;border-radius:999px;font-size:.78rem;font-weight:700;background:#fff;color:#003E5C;border:1px solid rgba(0,126,167,.35);transition:.2s}
+    .op-chip i{font-style:normal;font-size:.68rem;opacity:.65}
+    .op-chip.on{background:#003E5C;color:#fff;border-color:#003E5C;box-shadow:0 6px 16px rgba(0,62,92,.3)}
+    .op-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;padding:.25rem;border-radius:1rem;background:rgba(0,126,167,.12)}
+    .op-seg button{padding:.6rem .3rem;border-radius:.8rem;font-size:.78rem;font-weight:700;color:#475569;transition:.25s}
+    .op-seg button.on{background:#fff;color:#003E5C;box-shadow:0 4px 12px rgba(0,31,46,.14)}
+    .op-card{display:flex;width:100%;align-items:center;gap:.8rem;text-align:left;padding:.8rem;border-radius:1.1rem;background:#fff;border:1px solid rgba(0,194,255,.35);box-shadow:0 6px 18px rgba(0,31,46,.07);transition:transform .15s,box-shadow .2s,border-color .2s}
+    .op-card:active{transform:scale(.98)}
+    .op-card.done{background:#F2FDFF;border-color:rgba(0,126,167,.22)}
+    .op-ava{flex:none;display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:.9rem;font-size:1.05rem;color:#007EA7;background:rgba(0,194,255,.16)}
+    .op-card.done .op-ava{color:#047857;background:#d1fae5}
+    .op-go{flex:none;display:inline-flex;align-items:center;gap:.35rem;padding:.45rem .75rem;border-radius:999px;font-size:.75rem;font-weight:800;color:#001F2E;background:linear-gradient(135deg,#7BEFFF,#00C2FF)}
+    .op-fab{position:fixed;z-index:45;right:1rem;bottom:calc(5.2rem + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 1.2rem;border-radius:999px;font-weight:800;font-size:.85rem;color:#001F2E;background:linear-gradient(135deg,#7BEFFF,#00C2FF);box-shadow:0 12px 28px rgba(0,126,167,.5);animation:popIn .3s both}
+    .op-fab:active{transform:scale(.96)}
+    .op-note{padding:.7rem .9rem;border-radius:.9rem;font-size:.75rem;line-height:1.45;color:#92400e;background:#fef3c7;border:1px solid #fcd34d}
+    .op-big{font-size:1.1rem!important;font-weight:700!important;letter-spacing:.03em}
+    .op-link{margin-left:.4rem;font-size:.72rem;font-weight:700;color:#007EA7;text-decoration:underline}
+    .op-check circle{stroke-dasharray:166;stroke-dashoffset:166;animation:opDraw .6s .1s ease-out forwards}
+    .op-check path{stroke-dasharray:48;stroke-dashoffset:48;animation:opDraw .4s .55s ease-out forwards}
+    @keyframes opDraw{to{stroke-dashoffset:0}}
+    @media(prefers-reduced-motion:reduce){.op-water,.op-water::before,.op-fab,.op-check circle,.op-check path{animation:none!important;transition:none!important;stroke-dashoffset:0!important}}
+
+    .op-nav{position:fixed;z-index:40;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:.6rem;padding:.55rem 1rem calc(.55rem + env(safe-area-inset-bottom));background:rgba(0,31,46,.96);backdrop-filter:blur(12px);border-top:1px solid rgba(0,194,255,.45)}
+    .op-nav button{flex:1;max-width:9rem;height:3rem;border-radius:1rem;font-size:1.3rem;color:#ffffffaa;transition:background .25s,color .25s,transform .15s}
+    .op-nav button:active{transform:scale(.94)}
+    .op-nav button.on{color:#001F2E;background:linear-gradient(135deg,#7BEFFF,#00C2FF);box-shadow:0 0 18px rgba(0,194,255,.5)}
+    .op-opt{display:flex;align-items:center;gap:.6rem;padding:.75rem;border-radius:.9rem;font-size:.82rem;font-weight:700;text-align:left;color:#334155;background:#F5FDFF;border:1.5px solid rgba(0,126,167,.3);transition:.2s}
+    .op-opt i{font-size:1.05rem;color:#007EA7}
+    .op-opt.on{background:#003E5C;color:#fff;border-color:#003E5C;box-shadow:0 6px 16px rgba(0,62,92,.3)}.op-opt.on i{color:#7BEFFF}
+.op-gol{display:inline-block;margin-top:.15rem;padding:.1rem .75rem;border-radius:.65rem;font-size:1.3rem;font-weight:800;line-height:1.3;box-shadow:0 0 0 3px rgba(0,194,255,.28)}
+    /* kegiatan teknisi */
+    .kg-jgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+    .kg-jn{aspect-ratio:1;display:grid;place-items:center;border-radius:.9rem;font-size:1.35rem;color:#007EA7;background:#F5FDFF;border:1.5px solid rgba(0,126,167,.3);transition:.2s}
+    .kg-jn:active{transform:scale(.95)}
+    .kg-jn.on{background:#003E5C;color:#7BEFFF;border-color:#003E5C;box-shadow:0 6px 16px rgba(0,62,92,.3)}
+    .kg-jt{grid-column:span 1;display:flex;align-items:center;gap:.65rem;min-height:3.4rem;padding:.55rem .7rem;border-radius:.9rem;text-align:left;font-size:.8rem;font-weight:700;line-height:1.25;color:#334155;background:#F5FDFF;border:1.5px solid rgba(0,126,167,.3);transition:.2s}
+    .kg-jt .ic{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:.65rem;font-size:1rem;color:#007EA7;background:rgba(0,194,255,.14)}
+    .kg-jt span.t{min-width:0;overflow-wrap:anywhere}
+    .kg-jt:active{transform:scale(.97)}
+    .kg-jt.on{background:#003E5C;color:#fff;border-color:#003E5C;box-shadow:0 6px 16px rgba(0,62,92,.3)}
+    .kg-jt.on .ic{color:#7BEFFF;background:rgba(123,239,255,.16)}
+    .kg-chip{padding:.5rem .8rem}.kg-chip .fa-solid{font-size:.95rem}
+    .kg-ava{flex:none;display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:.9rem;font-size:1.05rem}
+    .kg-thumbs{display:flex;align-items:center;gap:.35rem;margin-top:.45rem}
+    .kg-thumb{width:3.1rem;height:3.1rem;border-radius:.6rem;object-fit:cover;background:#e2f4f9;border:1px solid rgba(0,126,167,.2)}
+    .kg-more{display:grid;place-items:center;width:3.1rem;height:3.1rem;border-radius:.6rem;background:#E6FCFF;color:#007EA7;font-size:.75rem;font-weight:800;border:1px dashed rgba(0,126,167,.4)}
+    .kg-gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:.25rem 0 .75rem}
+    .kg-gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.8rem;background:#e2f4f9;cursor:zoom-in;border:1px solid rgba(0,126,167,.2)}
+    .kg-tiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+    .kg-tile{position:relative;aspect-ratio:1;border-radius:.8rem;overflow:hidden;background:#e2f4f9;border:1px solid rgba(0,126,167,.25)}
+    .kg-tile img{width:100%;height:100%;object-fit:cover;display:block}
+    .kg-x{position:absolute;top:.25rem;right:.25rem;width:1.65rem;height:1.65rem;border-radius:50%;display:grid;place-items:center;background:rgba(0,31,46,.75);color:#fff;font-size:.8rem}
+    .kg-add{aspect-ratio:1;border-radius:.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;font-size:.7rem;font-weight:800;color:#007EA7;background:#F5FDFE;border:1.5px dashed rgba(0,126,167,.5);cursor:pointer;text-align:center;transition:.2s}
+    .kg-add i{font-size:1.25rem}.kg-add:active{transform:scale(.96)}
+    .kg-lb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,16,24,.94)}
+    .kg-lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:.6rem}
+    .kg-lb button{position:absolute;display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:1.1rem}
+    .kg-lb .c{top:max(1rem,env(safe-area-inset-top));right:1rem}.kg-lb .p{left:.75rem;top:50%}.kg-lb .n{right:.75rem;top:50%}
+    .op-day{background:#fff;border:1px solid rgba(0,194,255,.35);border-radius:1.1rem;box-shadow:0 6px 18px rgba(0,31,46,.07);overflow:hidden}
+    .op-idcard{display:flex;align-items:center;gap:1rem;padding:.9rem 1rem;border-radius:1.1rem;background:#fff;border:1px solid rgba(0,194,255,.35)}
+    .op-idcard small{display:block;font-size:.68rem;font-weight:700;color:#64748b}
+    .op-idv{display:block;margin-top:.1rem;font-size:1.05rem;font-weight:800;letter-spacing:.02em;color:#001F2E;overflow-wrap:anywhere}
+    .op-addr{display:inline-flex;align-items:center;gap:.4rem;margin-top:.4rem;padding:.2rem .65rem;border-radius:999px;font-size:.78rem;font-weight:700;color:#003E5C;background:rgba(0,194,255,.14)}
+    .op-addr i{color:#007EA7;font-size:.75rem}
+    .op-golbox{flex:none;width:4.6rem;padding:.55rem 0 .6rem;border-radius:1rem;text-align:center}
+    .op-golbox small{color:inherit;opacity:.8}
+    .op-golbox b{display:block;font-size:2rem;font-weight:800;line-height:1.1;font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif}
+    /* tombol simpan: morph lingkaran -> centang */
+    .dr-foot .btn2{min-width:0;white-space:nowrap;overflow:hidden;transition:flex .4s cubic-bezier(.3,.9,.3,1),padding .4s,margin .4s,opacity .25s,border-width .4s}
+    .dr-foot.morphing{justify-content:center}
+    .dr-foot.morphing .btn2{flex:0 0 0;padding-left:0;padding-right:0;margin-right:-.6rem;opacity:0;border-width:0;pointer-events:none}
+    .op-save{position:relative;overflow:hidden;white-space:nowrap;min-width:0;transition:flex .4s cubic-bezier(.3,.9,.3,1),border-radius .4s,background .3s,color .3s,padding .4s}
+    .op-save .op-lbl{transition:opacity .2s}
+    .op-save.is-load,.op-save.is-ok{flex:0 0 3rem;height:3rem;padding:0;border-radius:999px}
+    .op-save.is-load .op-lbl,.op-save.is-ok .op-lbl{opacity:0}
+    .op-save:disabled.is-load,.op-save:disabled.is-ok{opacity:1}
+    .op-save.is-ok{background:#10b981;color:#fff}
+    .op-ico{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .2s}
+    .op-save.is-load .op-ico.spin,.op-save.is-ok .op-ico.tick{opacity:1}
+    svg.op-ico.tick{inset:0;margin:auto;width:22px;height:22px}   /* svg tidak ikut grid: pusatkan dengan margin auto */
+    .op-ico.tick path{stroke-dasharray:24;stroke-dashoffset:24}
+    .op-save.is-ok .op-ico.tick path{animation:opDraw .35s .12s ease-out forwards}
+    /* varian inline (di luar footer drawer): lebar disetel lewat JS (morphInline), bukan flex */
+    /* morph tombol ikon di dalam baris tabel (hanya baris yang diproses) */
+    .rbg{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;vertical-align:middle}
+    .rbg .rb{flex:none;width:2rem;height:2rem;padding:0;display:grid;place-items:center;transition:width .4s cubic-bezier(.3,.9,.3,1),margin .4s,opacity .25s,background .3s,color .3s,border-radius .4s}
+    .rbg.morphing .rb.rb-x{width:0;margin-right:-.25rem;opacity:0;pointer-events:none}   /* rincian menyusut, cetak tinggal satu lingkaran di tengah */
+    .rb{position:relative;overflow:hidden;transition:background .3s,color .3s,border-radius .4s}
+    .rb .rb-i{display:inline-block;transition:opacity .2s,transform .3s}
+    .rb .rb-s{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .2s,transform .3s}
+    svg.rb-s.tick{inset:0;margin:auto;width:18px;height:18px}
+    .rb.is-load .rb-i,.rb.is-ok .rb-i{opacity:0;transform:scale(.4)}
+    .rb.is-load .rb-s.spin,.rb.is-ok .rb-s.tick{opacity:1;transform:scale(1)}
+    .rb.is-load,.rb.is-ok{border-radius:999px;pointer-events:none}
+    .rb.is-ok{background:#10b981!important;color:#fff!important}
+    .rb .rb-s.tick path{stroke-dasharray:24;stroke-dashoffset:24}
+    .rb.is-ok .rb-s.tick path{animation:opDraw .35s .1s ease-out forwards}
+    @media(prefers-reduced-motion:reduce){.rb,.rb .rb-i,.rb .rb-s{transition:none!important}.rb.is-ok .rb-s.tick path{animation:none!important;stroke-dashoffset:0}}
+    .op-save.op-fit{flex:none;transition:width .4s cubic-bezier(.3,.9,.3,1),border-radius .4s,background .3s,color .3s,padding .4s,opacity .2s}
+    .op-save.op-fit.is-load,.op-save.op-fit.is-ok{flex:none;height:auto;padding-left:0;padding-right:0}
+    /* aduan: filter cari + RW (tidak terpotong, otomatis turun baris di layar sempit) */
+    .ad-filter{display:flex;flex-wrap:wrap;gap:.5rem;align-items:stretch}
+    .ad-q{flex:1 1 13rem;min-width:0}
+    .ad-q input{text-overflow:ellipsis}
+    .ad-filter .ad-rw{flex:0 0 8.75rem;width:8.75rem}
+    @media(max-width:420px){.ad-q{flex-basis:100%}.ad-filter .ad-rw{flex:1 1 100%;width:100%}}
+    /* aduan: pilihan pelapor */
+    .ad-tipe{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+    .ad-pelsel{display:flex;align-items:center;gap:.7rem;padding:.6rem .75rem;border-radius:.9rem;background:#F2FDFF;border:1.5px solid rgba(0,126,167,.35)}
+    /* aduan: timeline perjalanan */
+    .tl{list-style:none;margin:0;padding:.85rem 0 .5rem;border-top:1px dashed rgba(0,126,167,.3)}
+    .tl-it{position:relative;display:flex;gap:.8rem;padding-bottom:.85rem;animation:fdUp .5s var(--d,0ms) both cubic-bezier(.16,1,.3,1)}
+    .tl-it.last{padding-bottom:0}
+    .tl-it::before{content:"";position:absolute;left:calc(1.05rem - 1px);top:2.25rem;bottom:-.1rem;width:2px;background:repeating-linear-gradient(#cbd5e1 0 5px,transparent 5px 9px)}
+    .tl-it.last::before{display:none}
+    .tl-it.link::before{left:calc(1.05rem - 1.5px);width:3px;border-radius:2px;background:linear-gradient(#00C2FF,#007EA7)}
+    .tl-dot{position:relative;z-index:1;flex:none;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;font-size:.78rem;background:#fff;border:2px solid #cbd5e1;color:#94a3b8;transition:background .3s,color .3s,box-shadow .3s}
+    .tl-it.done .tl-dot{background:linear-gradient(135deg,#7BEFFF,#00C2FF);border-color:#fff;color:#001F2E;box-shadow:0 0 0 2px rgba(0,194,255,.35),0 5px 12px rgba(0,126,167,.3)}
+    .tl-it.fin .tl-dot{background:linear-gradient(135deg,#6ee7b7,#10b981);color:#fff;box-shadow:0 0 0 2px rgba(16,185,129,.3),0 5px 12px rgba(5,150,105,.32)}
+    .tl-it.cur .tl-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #00C2FF;animation:tlPulse 1.8s ease-out infinite}
+    @keyframes tlPulse{0%{transform:scale(.8);opacity:.95}100%{transform:scale(1.4);opacity:0}}
+    .tl-card{flex:1;min-width:0;padding:.55rem .75rem;border-radius:.85rem;background:#F5FDFF;border:1px solid rgba(0,194,255,.3)}
+    .tl-it:not(.done) .tl-card{background:#f8fafc;border:1px dashed #cbd5e1}
+    .tl-it.cur .tl-card{background:#fff;border-color:#00C2FF;box-shadow:0 6px 16px rgba(0,194,255,.2)}
+    .tl-it.fin .tl-card{background:#ecfdf5;border-color:rgba(16,185,129,.45)}
+    .tl-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+    .tl-top b{font-size:.85rem;color:#001F2E}
+    .tl-it:not(.done) .tl-top b{color:#94a3b8}
+    .tl-tag{flex:none;padding:.1rem .55rem;border-radius:999px;font-size:.6rem;font-weight:800;letter-spacing:.03em;background:#e2e8f0;color:#64748b}
+    .tl-it.done .tl-tag{background:rgba(0,194,255,.18);color:#007EA7}
+    .tl-it.cur .tl-tag{background:#00C2FF;color:#001F2E}
+    .tl-it.fin .tl-tag{background:#10b981;color:#fff}
+    .tl-meta{display:flex;align-items:center;gap:.4rem;margin-top:.25rem;font-size:.72rem;color:#64748b}
+    .tl-meta i{width:.8rem;text-align:center;color:#007EA7;font-size:.68rem}
+    .tl-note{margin-top:.4rem;padding:.4rem .6rem;border-radius:.6rem;background:rgba(0,194,255,.1);font-size:.74rem;line-height:1.45;color:#003E5C}
+    @media(prefers-reduced-motion:reduce){.tl-it{animation:none!important}.tl-it.cur .tl-dot::after{animation:none!important;opacity:.6}}
+    @media(prefers-reduced-motion:reduce){.dr-foot .btn2,.op-save,.op-ico{transition:none!important}.op-save.is-ok .op-ico.tick path{animation:none!important;stroke-dashoffset:0}}
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col" x-data="portal()" @keydown.escape.window="closeAll()">
+<div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none">
+    <template x-for="t in toasts" :key="t.id">
+      <div class="toast-enter glass-dark pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white" :class="t.type === 'error' ? '!border-rose-400/70' : ''">
+        <span class="w-7 h-7 rounded-full font-extrabold text-xs flex items-center justify-center shrink-0" :class="t.type === 'error' ? 'bg-rose-500 text-white' : (t.type === 'info' ? 'bg-[#7BEFFF] text-[#001F2E]' : 'bg-[#00C2FF] text-[#001F2E]')" x-text="t.type === 'error' ? '✕' : (t.type === 'info' ? 'ℹ' : '✓')"></span>
+        <p class="text-xs font-semibold leading-snug" x-text="t.message"></p>
+      </div>
+    </template>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loading-overlay" x-show="globalLoading" x-transition.opacity class="fixed inset-0 z-[90] bg-[#001F2E]/80 backdrop-blur-sm flex items-center justify-center p-6" x-cloak>
+    <div class="glass-dark anim-pop rounded-3xl px-8 pt-6 pb-7 max-w-xs w-full text-center text-white">
+      <div class="relative w-40 h-40 mx-auto -mb-1 flex items-center justify-center" style="filter:drop-shadow(0 0 12px rgba(0,194,255,.5))">
+        <svg class="w-40 h-40" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><clipPath id="tkClip"><rect x="52" y="44" width="56" height="62" rx="6"/></clipPath></defs>
+          <ellipse cx="80" cy="150" rx="58" ry="5" fill="#007EA7" opacity=".5"/>
+          <path d="M50 114L42 148M110 114L118 148M46 131H114" stroke="#007EA7" stroke-width="5" stroke-linecap="round"/>
+          <rect x="38" y="108" width="84" height="7" rx="3.5" fill="#003E5C" stroke="#00C2FF" stroke-opacity=".5"/>
+          <rect x="48" y="40" width="64" height="68" rx="9" fill="#00C2FF" fill-opacity=".1" stroke="#7BEFFF" stroke-width="3"/>
+          <g clip-path="url(#tkClip)"><g class="tk-water"><rect x="40" y="56" width="200" height="90" fill="#00C2FF"/><g class="tk-wave"><path d="M40 56q10-7 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V64H40Z" fill="#7BEFFF"/></g></g></g>
+          <path d="M50 64H110M50 86H110" stroke="#E6FCFF" stroke-opacity=".25" stroke-width="1.5"/>
+          <path d="M46 46Q46 22 80 22T114 46Z" fill="#007EA7" stroke="#7BEFFF" stroke-width="2"/>
+          <rect x="72" y="14" width="16" height="9" rx="3" fill="#7BEFFF"/>
+          <rect x="77" y="115" width="6" height="14" rx="2" fill="#7BEFFF"/><rect x="74" y="126" width="12" height="5" rx="2" fill="#00C2FF"/>
+          <path class="tk-drop" d="M80 133C80 133 76 138 76 140.5a4 4 0 0 0 8 0C84 138 80 133 80 133Z" fill="#7BEFFF"/>
+          <ellipse class="tk-ripple" cx="80" cy="150" rx="7" ry="2" stroke="#7BEFFF" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <h3 class="font-bold text-base text-[#7BEFFF]" role="status" x-text="loadingTitle">Memuat Data Terbaru...</h3>
+      <p class="text-xs text-white/70 mt-1" x-text="loadingSub">Sedang mengisi data dari server...</p>
+    </div>
+  </div>
+
+  
+
+  <!-- ======= AUTH: MASUK / DAFTAR / LUPA PASSWORD ======= -->
+  <section id="login-section" x-cloak x-show="!isLoggedIn" class="relative min-h-screen bumdes-hero-gradient flex items-center justify-center p-4 pb-12">
+    <div class="lbox">
+      <div class="lin">
+        <div class="text-center mb-5">
+          <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white text-[#003E5C] text-2xl flex items-center justify-center" style="box-shadow:0 0 0 4px rgba(123,239,255,.2),0 0 28px #00C2FF"><i class="fa-solid fa-water"></i></div>
+          <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-[#7BEFFF] text-[#003E5C] mb-2">Portal Pelanggan</span>
+          <h1 class="disp font-bold text-2xl text-white">Mitra Sejahtera</h1>
+          <p class="text-white/70 text-xs mt-1" x-text="authSub"></p>
+        </div>
+
+        <!-- MASUK -->
+        <form x-show="mode === 'login'" @submit.prevent="doLogin()" class="space-y-4" x-data="{ showPw: false }">
+          <div><label for="a-id">No. ID Pelanggan</label><input id="a-id" type="text" x-model.trim="f.id" required autocomplete="username" autocapitalize="characters" placeholder="Contoh: sesuai tertera di tagihan" class="linp"></div>
+          <div><label for="a-pw">Password</label>
+            <div class="relative"><input id="a-pw" :type="showPw ? 'text' : 'password'" x-model="f.pw" required autocomplete="current-password" placeholder="Masukkan password" class="linp" style="padding-right:3rem">
+              <button type="button" @click="showPw = !showPw" :aria-label="showPw ? 'Sembunyikan password' : 'Tampilkan password'" class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 text-[#7BEFFF]"><i class="fa-solid" :class="showPw ? 'fa-eye-slash' : 'fa-eye'"></i></button></div></div>
+          <p x-text="authErr" role="alert" class="text-rose-300 text-xs font-semibold min-h-[1rem]"></p>
+          <button type="submit" class="login-btn w-full py-3.5 rounded-xl font-extrabold text-sm text-[#001F2E] bumdes-gold-gradient hover:brightness-105 shadow-lg transition" :class="busy && 'morph'" :disabled="busy"><span>Masuk</span></button>
+          <div class="flex items-center justify-between text-xs pt-1"><button type="button" class="text-[#7BEFFF] font-bold" @click="go('lupa')">Lupa password?</button><button type="button" class="text-[#7BEFFF] font-bold" @click="go('daftar')">Daftar akun baru</button></div>
+        </form>
+
+        <!-- DAFTAR -->
+        <form x-show="mode === 'daftar'" @submit.prevent="doDaftar()" class="space-y-3.5" x-data="{ showPw: false }">
+          <div><label for="d-id">No. ID Pelanggan</label><input id="d-id" type="text" x-model.trim="f.id" required autocapitalize="characters" placeholder="Sesuai data pelanggan BUMDesa" class="linp"></div>
+          <div><label for="d-em">Email aktif (kode OTP dikirim ke sini)</label><input id="d-em" type="email" x-model.trim="f.email" required autocomplete="email" placeholder="nama@email.com" class="linp"></div>
+          <div><label for="d-pw">Password (min. 6 karakter)</label>
+            <div class="relative"><input id="d-pw" :type="showPw ? 'text' : 'password'" x-model="f.pw" required minlength="6" autocomplete="new-password" class="linp" style="padding-right:3rem">
+              <button type="button" @click="showPw = !showPw" aria-label="Tampilkan password" class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 text-[#7BEFFF]"><i class="fa-solid" :class="showPw ? 'fa-eye-slash' : 'fa-eye'"></i></button></div></div>
+          <div><label for="d-pw2">Ulangi password</label><input id="d-pw2" :type="showPw ? 'text' : 'password'" x-model="f.pw2" required autocomplete="new-password" class="linp"></div>
+          <p x-text="authErr" role="alert" class="text-rose-300 text-xs font-semibold min-h-[1rem]"></p>
+          <button type="submit" class="login-btn w-full py-3.5 rounded-xl font-extrabold text-sm text-[#001F2E] bumdes-gold-gradient hover:brightness-105 shadow-lg transition" :class="busy && 'morph'" :disabled="busy"><span>Kirim Kode OTP</span></button>
+          <p class="text-center text-xs text-white/70">Sudah punya akun? <button type="button" class="text-[#7BEFFF] font-bold" @click="go('login')">Masuk</button></p>
+        </form>
+
+        <!-- LUPA PASSWORD (minta kode) -->
+        <form x-show="mode === 'lupa'" @submit.prevent="doLupa()" class="space-y-4">
+          <p class="text-xs text-white/75 leading-relaxed">Masukkan No. ID Pelanggan. Kode verifikasi akan dikirim ke email yang Anda daftarkan.</p>
+          <div><label for="l-id">No. ID Pelanggan</label><input id="l-id" type="text" x-model.trim="f.id" required autocapitalize="characters" class="linp"></div>
+          <p x-text="authErr" role="alert" class="text-rose-300 text-xs font-semibold min-h-[1rem]"></p>
+          <button type="submit" class="login-btn w-full py-3.5 rounded-xl font-extrabold text-sm text-[#001F2E] bumdes-gold-gradient shadow-lg" :class="busy && 'morph'" :disabled="busy"><span>Kirim Kode Verifikasi</span></button>
+          <p class="text-center text-xs"><button type="button" class="text-[#7BEFFF] font-bold" @click="go('login')">Kembali ke Masuk</button></p>
+        </form>
+
+        <!-- OTP (daftar / reset) -->
+        <form x-show="mode === 'otp' || mode === 'reset'" @submit.prevent="mode === 'otp' ? doVerifDaftar() : doReset()" class="space-y-3.5" x-data="{ showPw: false }">
+          <div class="rounded-xl bg-white/10 border border-[#7BEFFF]/30 p-3 text-xs text-white/85 leading-relaxed"><i class="fa-solid fa-envelope-circle-check text-[#7BEFFF] mr-1"></i>Kode 6 digit telah dikirim ke <b class="text-[#7BEFFF]" x-text="maskedEmail || 'email terdaftar'"></b>. Berlaku 10 menit. Periksa juga folder spam.</div>
+          <div><label for="o-kode">Kode OTP</label><input id="o-kode" type="text" inputmode="numeric" maxlength="6" x-model.trim="f.kode" required autocomplete="one-time-code" placeholder="••••••" class="linp text-center" style="letter-spacing:.5em;font-size:1.4rem;font-weight:800"></div>
+          <template x-if="mode === 'reset'"><div class="space-y-3.5">
+            <div><label for="r-pw">Password baru (min. 6 karakter)</label><div class="relative"><input id="r-pw" :type="showPw ? 'text' : 'password'" x-model="f.pw" required minlength="6" autocomplete="new-password" class="linp" style="padding-right:3rem"><button type="button" @click="showPw = !showPw" aria-label="Tampilkan password" class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 text-[#7BEFFF]"><i class="fa-solid" :class="showPw ? 'fa-eye-slash' : 'fa-eye'"></i></button></div></div>
+            <div><label for="r-pw2">Ulangi password baru</label><input id="r-pw2" :type="showPw ? 'text' : 'password'" x-model="f.pw2" required class="linp"></div></div></template>
+          <p x-text="authErr" role="alert" class="text-rose-300 text-xs font-semibold min-h-[1rem]"></p>
+          <button type="submit" class="login-btn w-full py-3.5 rounded-xl font-extrabold text-sm text-[#001F2E] bumdes-gold-gradient shadow-lg" :class="busy && 'morph'" :disabled="busy"><span x-text="mode === 'otp' ? 'Verifikasi & Masuk' : 'Simpan Password Baru'"></span></button>
+          <div class="flex items-center justify-between text-xs"><button type="button" class="text-[#7BEFFF] font-bold disabled:opacity-50" :disabled="cd > 0 || busy" @click="resendOtp()" x-text="cd > 0 ? 'Kirim ulang (' + cd + ' dtk)' : 'Kirim ulang kode'"></button><button type="button" class="text-white/70" @click="go(mode === 'otp' ? 'daftar' : 'lupa')">Ubah data</button></div>
+        </form>
+      </div>
+    </div>
+    <p class="absolute bottom-3 left-0 right-0 text-center text-[11px] text-white/60 px-4">BUM Desa Web App Sistem | Developed By Tiar Gustirawan © 2026</p>
+  </section>
+
+  <!-- ======= APLIKASI PELANGGAN ======= -->
+  <div x-show="isLoggedIn" class="flex-1 flex flex-col" style="display:none">
+    <header class="bumdes-gradient text-white sticky top-0 z-40 shadow-lg border-b border-[#7BEFFF]/30">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-white text-[#003E5C] flex items-center justify-center font-bold shadow-md shrink-0 border border-[#7BEFFF]/40"><i class="fa-solid fa-water"></i></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2"><h1 class="font-extrabold text-sm sm:text-base tracking-tight leading-none truncate">BUMDesa Mitra Sejahtera</h1>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-[#7BEFFF] text-[#003E5C]">Pelanggan</span>
+              <span x-show="mode_bayar !== 'production'" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-amber-300 text-amber-900" x-text="mode_bayar === 'demo' ? 'Uji coba' : 'Sandbox'"></span></div>
+            <p class="text-[11px] text-white/80 mt-0.5 flex items-center gap-1.5 min-w-0"><i class="fa-solid fa-circle-user text-[#7BEFFF]"></i><b class="text-white truncate max-w-[11rem] sm:max-w-none" x-text="me.Nama || me.Pelanggan_Id"></b></p></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" @click="loadData(false)" title="Refresh Data" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#7BEFFF] transition active:scale-95"><i class="fa-solid fa-rotate" :class="refreshing && 'fa-spin'"></i></button>
+          <button type="button" @click="logout()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-300/30 text-white text-xs font-bold transition"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Keluar</span></button>
+        </div>
+      </div>
+      <div x-show="!isNarrow" class="bg-[#003E5C]/60 border-t border-white/10"><nav class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto py-2 nosb">
+        <template x-for="t in TABS" :key="t[0]"><button type="button" @click="tab = t[0]" class="tab" :style="tab === t[0] && 'background:linear-gradient(135deg,#7BEFFF,#00C2FF)'" :class="tab === t[0] && 'on'"><span x-text="t[1]"></span><span x-show="t[0] === 'tagihan' && unpaid.length" class="ml-1.5 px-1.5 rounded-full bg-rose-500 text-white text-[10px]" x-text="unpaid.length"></span></button></template></nav></div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5" :class="isNarrow && 'pb-28'">
+
+      <!-- BERANDA -->
+      <div x-show="tab === 'beranda'" class="space-y-5">
+        <div class="bumdes-hero-gradient rounded-3xl p-5 text-white shadow-lg">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#7BEFFF]">Selamat datang</p>
+          <h2 class="disp text-xl font-bold mt-0.5" x-text="me.Nama"></h2>
+          <div class="flex flex-wrap gap-2 mt-3 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-white/15">ID: <span x-text="me.Pelanggan_Id"></span></span><span class="px-2.5 py-1 rounded-full bg-white/15" x-text="'RT ' + (me.RT || '-') + ' / RW ' + (me.RW || '-')"></span><span class="px-2.5 py-1 rounded-full bg-[#7BEFFF] text-[#003E5C]" x-text="'Golongan ' + me.Gol"></span></div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="kpi"><p class="text-[10px] font-bold uppercase text-slate-500">Belum dibayar</p><p class="stat-num text-lg font-extrabold whitespace-nowrap" :class="totalUnpaid ? 'text-rose-600' : 'text-emerald-600'" x-text="rp(totalUnpaid)"></p></div>
+          <div class="kpi"><p class="text-[10px] font-bold uppercase text-slate-500">Bulan belum lunas</p><p class="stat-num text-lg font-extrabold text-[#003E5C]" x-text="unpaid.length + ' bulan'"></p></div>
+          <div class="kpi"><p class="text-[10px] font-bold uppercase text-slate-500">Pemakaian terakhir</p><p class="stat-num text-lg font-extrabold text-[#003E5C]" x-text="tagihan.length ? tagihan[0].kub + ' m³' : '-'"></p><p class="text-[10px] text-slate-500" x-text="tagihan.length ? tagihan[0].bulan + ' ' + tagihan[0].tahun : ''"></p></div>
+          <div class="kpi"><p class="text-[10px] font-bold uppercase text-slate-500">Perbaikan di RW Anda</p><p class="stat-num text-lg font-extrabold" :class="perbaikan.length ? 'text-amber-600' : 'text-emerald-600'" x-text="perbaikan.length ? perbaikan.length + ' aktif' : 'Normal'"></p></div>
+        </div>
+        <div x-show="unpaid.length" class="bg-white rounded-3xl border border-rose-200 shadow-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3"><span class="op-ava" style="background:#ffe4e6;color:#be123c"><i class="fa-solid fa-file-invoice-dollar"></i></span><div><p class="font-extrabold text-sm text-slate-800">Ada tagihan yang belum dibayar</p><p class="text-xs text-slate-500" x-text="'Total ' + rp(totalUnpaid) + ' untuk ' + unpaid.length + ' bulan'"></p></div></div>
+          <button type="button" class="btn" style="flex:none" @click="selAll(); tab = 'tagihan'">Bayar sekarang</button></div>
+        <div x-show="!unpaid.length && tagihan.length" class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 flex items-center gap-3"><i class="fa-solid fa-circle-check text-2xl text-emerald-600"></i><p class="text-sm font-bold text-emerald-800">Semua tagihan Anda sudah lunas. Terima kasih!</p></div>
+        <div x-show="perbaikan.length" class="bg-amber-50 border border-amber-200 rounded-3xl p-4"><p class="font-extrabold text-sm text-amber-900 mb-1"><i class="fa-solid fa-screwdriver-wrench mr-1.5"></i>Sedang ada perbaikan di wilayah Anda</p>
+          <template x-for="p in perbaikan.slice(0, 2)" :key="p.Aduan_Id"><p class="text-xs text-amber-800" x-text="'• ' + p.Kategori + (p.Lokasi ? ' — ' + p.Lokasi : '') + ' (' + p.Status + ')'"></p></template>
+          <button type="button" class="text-xs font-bold text-[#007EA7] mt-2" @click="tab = 'perbaikan'">Lihat selengkapnya →</button></div>
+        <p class="text-[11px] text-slate-400 text-center" x-show="ts" x-text="'Data diperbarui: ' + ts"></p>
+      </div>
+
+      <!-- TAGIHAN -->
+      <div x-show="tab === 'tagihan'" class="space-y-4" style="display:none">
+        <div class="flex items-center justify-between gap-2"><div><h3 class="font-extrabold text-lg text-[#003E5C]">Tagihan Belum Dibayar</h3><p class="text-xs text-slate-500">Pilih bulan yang ingin dibayar, lalu tekan Bayar.</p></div>
+          <button type="button" x-show="unpaid.length > 1" class="text-xs font-bold text-[#007EA7]" @click="sel.length === unpaid.length ? sel = [] : selAll()" x-text="sel.length === unpaid.length ? 'Batal semua' : 'Pilih semua'"></button></div>
+        <div class="grid md:grid-cols-2 gap-3">
+          <template x-for="t in unpaid" :key="t.id">
+            <div class="bg-white rounded-2xl border shadow-sm overflow-hidden transition" :class="sel.includes(t.id) ? 'border-[#00C2FF] ring-2 ring-[#00C2FF]/30' : 'border-slate-200'">
+              <div class="flex items-center gap-3 px-4 py-3 bg-cyan-50/70 border-b border-cyan-100">
+                <input type="checkbox" class="w-5 h-5 accent-[#007EA7]" :checked="sel.includes(t.id)" @change="toggle(t.id)" :aria-label="'Pilih ' + t.bulan + ' ' + t.tahun">
+                <p class="font-extrabold text-sm text-[#003E5C] flex-1" x-text="t.bulan + ' ' + t.tahun"></p>
+                <span x-show="t.pending" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Menunggu pembayaran</span>
+                <span x-show="!t.pending" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Belum dibayar</span></div>
+              <div class="px-4 py-3 flex items-end justify-between gap-3">
+                <div><p class="text-[10px] font-bold uppercase text-slate-500" x-text="t.kub + ' m³ · ' + t.meterAwal + ' → ' + t.meterAkhir"></p><p class="text-lg font-extrabold text-slate-800 whitespace-nowrap" x-text="rp(t.total)"></p><p x-show="t.denda" class="text-[10px] font-bold text-rose-600" x-text="'termasuk denda ' + rp(t.denda)"></p></div>
+                <div class="flex gap-2"><button type="button" x-show="t.pending" class="btn2" style="flex:none;padding:.5rem .8rem" @click="cekBayar(t.pending)">Cek status</button><button type="button" class="btn2" style="flex:none;padding:.5rem .8rem" @click="openDetail(t)">Rincian</button></div></div>
+            </div>
+          </template>
+        </div>
+        <div x-show="!unpaid.length" class="text-center py-12 text-slate-500"><div class="w-16 h-16 mx-auto mb-3 rounded-2xl grid place-items-center text-2xl bg-emerald-100 text-emerald-600"><i class="fa-solid fa-circle-check"></i></div><p class="font-bold text-slate-700">Tidak ada tagihan tertunggak</p><p class="text-xs mt-1">Semua tagihan Anda sudah lunas.</p></div>
+      </div>
+      <!-- BAR BAYAR -->
+      <div x-show="tab === 'tagihan' && sel.length" class="fixed left-0 right-0 z-[35] px-4 flex justify-center pointer-events-none" :style="isNarrow ? 'bottom:calc(4.9rem + env(safe-area-inset-bottom))' : 'bottom:1.2rem'" style="display:none">
+        <div class="pointer-events-auto w-full max-w-xl bumdes-gradient text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between gap-3 border border-[#7BEFFF]/40">
+          <div><p class="text-[10px] font-bold uppercase text-[#7BEFFF]" x-text="sel.length + ' bulan dipilih'"></p><p class="text-lg font-extrabold whitespace-nowrap" x-text="rp(selTotal)"></p></div>
+          <button type="button" class="btn" style="flex:none" :disabled="busy" @click="bayar()"><i class="fa-solid fa-credit-card mr-1.5"></i>Bayar</button></div></div>
+
+      <!-- RIWAYAT -->
+      <div x-show="tab === 'riwayat'" class="space-y-4" style="display:none">
+        <div><h3 class="font-extrabold text-lg text-[#003E5C]">Riwayat Pembayaran</h3><p class="text-xs text-slate-500">Tagihan yang sudah lunas.</p></div>
+        <div class="grid md:grid-cols-2 gap-3">
+          <template x-for="t in paid" :key="'p' + t.id">
+            <button type="button" class="text-left bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-3 active:scale-[.99] transition" @click="openDetail(t)">
+              <span class="op-ava" style="background:#d1fae5;color:#047857"><i class="fa-solid fa-circle-check"></i></span>
+              <span class="min-w-0 flex-1"><b class="block text-sm text-slate-800" x-text="t.bulan + ' ' + t.tahun"></b><small class="block text-[11px] text-slate-500 truncate" x-text="'Dibayar ' + (t.tglBayar || '-')"></small></span>
+              <span class="text-right shrink-0"><b class="block text-sm text-slate-800 whitespace-nowrap" x-text="rp(t.total)"></b><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold" :class="t.uji ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'" x-text="t.uji ? 'Lunas (uji coba)' : 'Lunas'"></span></span></button>
+          </template></div>
+        <div x-show="!paid.length" class="text-center py-10 text-sm text-slate-400">Belum ada riwayat pembayaran.</div>
+        <div x-show="orders.length" class="space-y-2 pt-2"><h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#007EA7]">Transaksi online</h4>
+          <template x-for="o in orders" :key="o.Order_Id"><div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0"><p class="text-xs font-bold text-slate-700 truncate" x-text="o.Order_Id"></p><p class="text-[11px] text-slate-500" x-text="o.Created_At + (o.Metode ? ' · ' + o.Metode : '')"></p></div>
+            <div class="text-right shrink-0"><p class="text-sm font-extrabold text-slate-800" x-text="rp(o.Jumlah)"></p><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold" :class="ORD_CLS[o.Status] || 'bg-slate-100 text-slate-600'" x-text="o.Status"></span>
+              <button type="button" x-show="o.Status === 'Menunggu' && o.Mode !== 'demo'" class="block ml-auto text-[10px] font-bold text-[#007EA7] mt-1" @click="cekBayar(o.Order_Id)">Cek status</button></div></div></template></div>
+      </div>
+
+      <!-- PERBAIKAN -->
+      <div x-show="tab === 'perbaikan'" class="space-y-4" style="display:none">
+        <div><h3 class="font-extrabold text-lg text-[#003E5C]">Perbaikan &amp; Kegiatan Teknisi</h3><p class="text-xs text-slate-500" x-text="'Informasi pekerjaan di RW ' + (me.RW || '-') + ' (30 hari terakhir).'"></p></div>
+        <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#007EA7]">Sedang ditangani</h4>
+        <div class="grid md:grid-cols-2 gap-3">
+          <template x-for="p in perbaikan" :key="p.Aduan_Id"><div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4 flex items-start gap-3">
+            <span class="op-ava" style="background:#fef3c7;color:#b45309"><i class="fa-solid" :class="icon(ADUAN_KAT, p.Kategori)"></i></span>
+            <div class="min-w-0 flex-1"><b class="block text-sm text-slate-800" x-text="p.Kategori"></b><small class="block text-[11px] text-slate-500" x-text="(p.Lokasi || ('RW ' + me.RW)) + ' · sejak ' + tgl(p.Tanggal)"></small></div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold" :class="ADUAN_CLS[p.Status]" x-text="p.Status"></span></div></template></div>
+        <p x-show="!perbaikan.length" class="text-sm text-slate-400 bg-white rounded-2xl border border-slate-100 p-4 text-center">Tidak ada perbaikan yang sedang ditangani di wilayah Anda.</p>
+        <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#007EA7] pt-2">Kegiatan teknisi</h4>
+        <div class="grid md:grid-cols-2 gap-3">
+          <template x-for="(k, i) in kegiatan" :key="i"><div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
+            <div class="flex items-center gap-2 flex-wrap"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold" :class="KEG_CLS[k.Jenis] || 'bg-violet-100 text-violet-700'"><i class="fa-solid mr-1" :class="icon(KEG_JENIS, k.Jenis)"></i><span x-text="k.Jenis"></span></span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" :class="k.Hasil === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'" x-text="k.Hasil"></span></div>
+            <p class="text-[11px] text-slate-500"><i class="fa-regular fa-calendar mr-1"></i><span x-text="tgl(k.Tanggal) + (k.Jam_Mulai ? ' · ' + k.Jam_Mulai + (k.Jam_Selesai ? '–' + k.Jam_Selesai : '') : '')"></span></p>
+            <p class="text-xs text-slate-600" x-show="k.Lokasi || k.Keterangan" x-text="[k.Lokasi, k.Keterangan].filter(Boolean).join(' — ')"></p></div></template></div>
+        <p x-show="!kegiatan.length" class="text-sm text-slate-400 bg-white rounded-2xl border border-slate-100 p-4 text-center">Belum ada kegiatan teknisi tercatat di wilayah Anda.</p>
+      </div>
+
+      <!-- ADUAN -->
+      <div x-show="tab === 'aduan'" class="space-y-4 mx-auto w-full max-w-3xl pb-16" style="display:none">
+        <div><h3 class="font-extrabold text-lg text-[#003E5C]">Aduan Saya</h3><p class="text-xs text-slate-500">Laporkan gangguan air langsung dari akun Anda dan pantau penanganannya.</p></div>
+        <div class="space-y-3">
+          <template x-for="a in aduan" :key="a.Aduan_Id"><div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+            <div class="flex items-start gap-3"><span class="op-ava" :style="a.Prioritas === 'Mendesak' && 'background:#ffe4e6;color:#be123c'"><i class="fa-solid" :class="icon(ADUAN_KAT, a.Kategori)"></i></span>
+              <div class="min-w-0 flex-1"><b class="block text-sm text-slate-800" x-text="a.Kategori"></b><small class="block text-[11px] text-slate-500" x-text="a.Aduan_Id + ' · ' + tgl(a.Tanggal) + ' ' + a.Waktu"></small></div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold" :class="ADUAN_CLS[a.Status]" x-text="a.Status"></span></div>
+            <p class="text-xs text-slate-600 leading-relaxed" x-text="a.Deskripsi"></p>
+            <div class="flex gap-1"><template x-for="(s, i) in STATUS" :key="s"><div class="flex-1"><div class="h-1.5 rounded-full" :class="STATUS.indexOf(a.Status) >= i ? 'bg-[#00C2FF]' : 'bg-slate-200'"></div><p class="text-[9px] mt-1 text-center font-bold" :class="STATUS.indexOf(a.Status) >= i ? 'text-[#007EA7]' : 'text-slate-400'" x-text="s"></p></div></template></div>
+            <p x-show="a.Catatan" class="text-[11px] bg-cyan-50 border border-cyan-100 rounded-xl p-2.5 text-slate-600"><b class="text-[#007EA7]">Catatan petugas:</b> <span x-text="a.Catatan"></span></p></div></template></div>
+        <div x-show="!aduan.length" class="text-center py-12 text-slate-500"><div class="w-16 h-16 mx-auto mb-3 rounded-2xl grid place-items-center text-2xl bg-cyan-100 text-[#007EA7]"><i class="fa-solid fa-bullhorn"></i></div><p class="font-bold text-slate-700">Belum ada aduan</p><p class="text-xs mt-1">Tekan tombol "Aduan baru" bila ada gangguan.</p></div>
+        <button type="button" x-show="tab === 'aduan'" @click="openAduan()" class="op-fab" :style="!isNarrow && 'bottom:calc(1.2rem + env(safe-area-inset-bottom))'"><i class="fa-solid fa-plus"></i>Aduan baru</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- NAV BAWAH (HP) -->
+  <nav x-show="isLoggedIn && isNarrow" class="op-nav" aria-label="Menu pelanggan" style="display:none">
+    <template x-for="t in TABS" :key="t[0]"><button type="button" class="relative" @click="tab = t[0]" :class="tab === t[0] && 'on'" :aria-label="t[1]" :title="t[1]"><i class="fa-solid" :class="t[2]"></i><span x-show="t[0] === 'tagihan' && unpaid.length" class="absolute top-1 right-3 min-w-[1rem] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold grid place-items-center" x-text="unpaid.length"></span></button></template>
+  </nav>
+
+  <!-- DRAWER: RINCIAN TAGIHAN -->
+  <div class="dr" :class="detailOpen && 'is-open'">
+    <div class="dr-bg" @click="detailOpen = false"></div>
+    <aside class="dr-panel" role="dialog" aria-modal="true" aria-label="Rincian tagihan">
+      <div class="dr-head"><span class="grab"></span><div class="flex items-start gap-3"><div class="min-w-0 flex-1"><p class="dr-sub" x-text="det ? det.bulan + ' ' + det.tahun : ''"></p><h2 class="dr-title">Rincian Tagihan Air</h2></div>
+        <button type="button" class="xbtn" @click="detailOpen = false" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+      <template x-if="det"><div class="dr-body">
+        <div class="hero" :class="!det.lunas && 'warn'"><small>Total Tagihan</small><b x-text="rp(det.total)"></b><em x-text="det.lunas ? (det.uji ? 'Lunas (uji coba)' : 'Lunas') : 'Belum dibayar'"></em></div>
+        <div class="stats"><div class="stat t0"><small>Kubikasi</small><b x-text="det.kub + ' m³'"></b></div><div class="stat t1"><small>Biaya Air</small><b x-text="rp(det.biayaAir)"></b></div><div class="stat t2"><small>Abodemen</small><b x-text="rp(det.abodemen)"></b></div><div class="stat t3"><small>Denda</small><b x-text="rp(det.denda)"></b></div></div>
+        <section class="dsec"><h3><i class="fa-solid fa-gauge"></i>Water meter</h3><div class="dl"><span>Meter awal → akhir</span><b x-text="det.meterAwal + ' → ' + det.meterAkhir"></b></div><div class="dl hl"><span>Pemakaian</span><b x-text="det.kub + ' m³'"></b></div></section>
+        <section class="dsec"><h3><i class="fa-solid fa-receipt"></i>Komponen biaya</h3>
+          <template x-for="(lbl, i) in ['0–10 m³', '11–20 m³', '> 20 m³']" :key="i"><div class="dl" x-show="det.k[i] > 0"><span x-text="lbl + ': ' + det.k[i] + ' × ' + num(det.tarif[i])"></span><b x-text="rp(det.k[i] * det.tarif[i])"></b></div></template>
+          <div class="dl"><span>Abodemen</span><b x-text="rp(det.abodemen)"></b></div><div class="dl"><span>Administrasi</span><b x-text="rp(det.admin)"></b></div><div class="dl"><span>Denda</span><b x-text="rp(det.denda)"></b></div><div class="dl hl"><span>Total</span><b x-text="rp(det.total)"></b></div></section>
+        <section class="dsec" x-show="det.lunas"><h3><i class="fa-solid fa-circle-check"></i>Pembayaran</h3><div class="dl"><span>Tanggal bayar</span><b x-text="det.tglBayar || '-'"></b></div></section>
+      </div></template>
+      <div class="dr-foot"><button type="button" class="btn2" @click="detailOpen = false">Tutup</button>
+        <button type="button" class="btn" x-show="det && !det.lunas && !det.pending" @click="detailOpen = false; sel = [det.id]; bayar()">Bayar Sekarang</button>
+        <button type="button" class="btn" x-show="det && det.lunas" @click="cetak(det)"><i class="fa-solid fa-print mr-1.5"></i>Cetak Bukti</button></div>
+    </aside>
+  </div>
+
+  <!-- DRAWER: FORM ADUAN -->
+  <div class="dr" :class="adOpen && 'is-open'">
+    <div class="dr-bg" @click="adOpen = false"></div>
+    <aside class="dr-panel" role="dialog" aria-modal="true" aria-label="Form aduan">
+      <div class="dr-head"><span class="grab"></span><div class="flex items-start gap-3"><div class="min-w-0 flex-1"><p class="dr-sub">Aduan pelanggan</p><h2 class="dr-title">Buat aduan baru</h2></div>
+        <button type="button" class="xbtn" @click="adOpen = false" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+      <form @submit.prevent="kirimAduan()" class="dr-form">
+        <div class="dr-body">
+          <section class="fsec"><h3><i class="fa-solid fa-bullhorn"></i>Jenis aduan</h3>
+            <template x-for="k in ADUAN_KAT" :key="k[0]"><button type="button" class="op-opt" :class="[adForm.Kategori === k[0] && 'on', k[0] === 'Lainnya' && 'full']" @click="adForm.Kategori = k[0]"><i class="fa-solid" :class="k[1]"></i><span x-text="k[0]"></span></button></template>
+            <button type="button" class="op-opt" :class="adForm.Prioritas === 'Biasa' && 'on'" @click="adForm.Prioritas = 'Biasa'"><i class="fa-solid fa-clock"></i>Biasa</button>
+            <button type="button" class="op-opt" :class="adForm.Prioritas === 'Mendesak' && 'on'" @click="adForm.Prioritas = 'Mendesak'"><i class="fa-solid fa-triangle-exclamation"></i>Mendesak</button></section>
+          <section class="fsec"><h3><i class="fa-solid fa-location-dot"></i>Detail</h3>
+            <label class="fl full"><span>Lokasi gangguan</span><input type="text" x-model="adForm.Lokasi" maxlength="120" placeholder="Contoh: depan rumah, gang mawar" class="inp"></label>
+            <label class="fl full"><span>No. HP yang bisa dihubungi (opsional)</span><input type="tel" x-model="adForm.Telepon" maxlength="16" inputmode="tel" class="inp"></label>
+            <label class="fl full"><span>Isi aduan</span><textarea x-model="adForm.Deskripsi" rows="4" maxlength="500" required placeholder="Jelaskan gangguan yang Anda alami..." class="inp"></textarea></label></section>
+        </div>
+        <div class="dr-foot"><button type="button" class="btn2" @click="adOpen = false">Batal</button><button type="submit" class="btn" :disabled="busy" x-text="busy ? 'Mengirim...' : 'Kirim Aduan'"></button></div>
+      </form>
+    </aside>
+  </div>
+
+  <!-- DRAWER: PEMBAYARAN MODE UJI COBA (simulasi Midtrans) -->
+  <div class="dr" :class="payOpen && 'is-open'">
+    <div class="dr-bg" @click="payClose()"></div>
+    <aside class="dr-panel" role="dialog" aria-modal="true" aria-label="Pembayaran uji coba">
+      <div class="dr-head"><span class="grab"></span><div class="flex items-start gap-3"><div class="min-w-0 flex-1"><p class="dr-sub">Simulasi Midtrans · <span x-text="pay.order_id"></span></p><h2 class="dr-title" x-text="pay.step === 'metode' ? 'Pilih metode pembayaran' : pay.metode"></h2></div>
+        <button type="button" class="xbtn" @click="payClose()" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+      <div class="dr-body">
+        <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900 leading-relaxed"><b><i class="fa-solid fa-flask mr-1"></i>MODE UJI COBA.</b> Ini simulasi tampilan pembayaran. Tidak ada uang sungguhan yang diproses dan pembukuan BUMDesa tidak berubah.</div>
+        <div class="hero"><small>Total pembayaran</small><b x-text="rp(pay.total)"></b><em x-text="(pay.items || []).length + ' tagihan'"></em></div>
+        <template x-if="pay.step === 'metode'"><div class="space-y-2">
+          <template x-for="m in METODE" :key="m[0]"><button type="button" class="w-full flex items-center gap-3 bg-white border border-slate-200 hover:border-[#00C2FF] rounded-2xl p-3.5 text-left transition active:scale-[.99]" @click="payPilih(m)"><span class="op-ava"><i class="fa-solid" :class="m[1]"></i></span><span class="flex-1"><b class="block text-sm text-slate-800" x-text="m[0]"></b><small class="text-[11px] text-slate-500" x-text="m[2]"></small></span><i class="fa-solid fa-chevron-right text-slate-300"></i></button></template></div></template>
+        <template x-if="pay.step === 'bayar'"><div class="space-y-3">
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 text-center space-y-2">
+            <div x-show="pay.tipe === 'qr'" class="mx-auto w-44 h-44" x-html="fakeQr(pay.order_id)"></div>
+            <div x-show="pay.tipe === 'va'"><p class="text-[11px] font-bold uppercase text-slate-500">Nomor Virtual Account</p><p class="text-2xl font-extrabold tracking-wider text-[#003E5C]" x-text="pay.kode"></p></div>
+            <div x-show="pay.tipe === 'app'"><i class="fa-solid fa-mobile-screen-button text-4xl text-[#007EA7]"></i><p class="text-xs text-slate-600 mt-2">Aplikasi akan terbuka untuk konfirmasi pembayaran.</p></div>
+            <div x-show="pay.tipe === 'kode'"><p class="text-[11px] font-bold uppercase text-slate-500">Kode pembayaran</p><p class="text-2xl font-extrabold tracking-wider text-[#003E5C]" x-text="pay.kode"></p></div>
+            <p class="text-[11px] text-slate-500">Status: <b class="text-amber-600">Menunggu pembayaran</b></p></div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#007EA7]">Simulasikan hasil</p>
+          <button type="button" class="w-full py-3 rounded-xl font-extrabold text-sm text-white bg-emerald-600 active:scale-[.99]" :disabled="busy" @click="payHasil('sukses')"><i class="fa-solid fa-circle-check mr-1.5"></i>Pembayaran berhasil</button>
+          <div class="grid grid-cols-2 gap-2"><button type="button" class="py-2.5 rounded-xl font-bold text-xs bg-rose-100 text-rose-700" :disabled="busy" @click="payHasil('gagal')">Pembayaran gagal</button><button type="button" class="py-2.5 rounded-xl font-bold text-xs bg-slate-200 text-slate-700" :disabled="busy" @click="payHasil('kedaluwarsa')">Kedaluwarsa</button></div>
+          <button type="button" class="btn2 w-full" @click="pay.step = 'metode'">Ganti metode</button></div></template>
+      </div>
+    </aside>
+  </div>
+
+  <!-- HASIL PEMBAYARAN -->
+  <div x-show="done.show" x-transition.opacity class="fixed inset-0 z-[85] bg-[#001F2E]/70 backdrop-blur-sm flex items-center justify-center p-4" style="display:none" @click.self="done.show = false">
+    <div class="modal-panel anim-pop rounded-3xl max-w-sm w-full overflow-hidden text-center">
+      <div class="bumdes-gradient px-6 py-6 text-white"><div class="w-16 h-16 mx-auto rounded-full grid place-items-center text-3xl" :class="done.tipe === 'ok' ? 'bg-emerald-500' : (done.tipe === 'wait' ? 'bg-amber-400 text-amber-900' : 'bg-rose-500')"><i class="fa-solid" :class="done.tipe === 'ok' ? 'fa-check' : (done.tipe === 'wait' ? 'fa-hourglass-half' : 'fa-xmark')"></i></div><h3 class="font-extrabold text-lg mt-3" x-text="done.title"></h3></div>
+      <div class="p-5"><p class="text-sm text-slate-600 leading-relaxed" x-text="done.msg"></p><button type="button" class="btn w-full mt-5" @click="done.show = false">Tutup</button></div></div></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzelf1R3zRCzVF2ELdzx3lSFOVbvX0z779uWZkB-0a9TY47Lh9CBalFXvq8bgg_dl6W/exec";
+const SESI_KEY = 'bumdes_pelanggan';
+const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+const num = n => Number(n || 0).toLocaleString('id-ID');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const ADUAN_KAT = [['Jadwal air berubah', 'fa-calendar-xmark'], ['Air tidak mengalir', 'fa-faucet-drip'], ['Kerusakan pipa / jaringan', 'fa-screwdriver-wrench'], ['Air keruh / berbau', 'fa-droplet'], ['Lainnya', 'fa-ellipsis']];
+const ADUAN_CLS = { Baru: 'bg-amber-100 text-amber-700', Diteruskan: 'bg-sky-100 text-sky-700', Dikerjakan: 'bg-violet-100 text-violet-700', Selesai: 'bg-emerald-100 text-emerald-700' };
+const ORD_CLS = { Berhasil: 'bg-emerald-100 text-emerald-700', Menunggu: 'bg-amber-100 text-amber-700', Gagal: 'bg-rose-100 text-rose-700', Kedaluwarsa: 'bg-slate-200 text-slate-600', Dibatalkan: 'bg-slate-200 text-slate-600' };
+const KEG_JENIS = [['Buka valve', 'fa-toggle-on'], ['Tutup valve', 'fa-toggle-off'], ['Perbaikan jalur utama', 'fa-mountain'], ['Perbaikan jalur distribusi', 'fa-route'], ['Perbaikan sambungan rumah', 'fa-house'], ['Perawatan reservoar', 'fa-droplet'], ['Lainnya', 'fa-ellipsis']];
+const KEG_CLS = { 'Buka valve': 'bg-emerald-100 text-emerald-700', 'Tutup valve': 'bg-slate-200 text-slate-700', 'Perbaikan jalur utama': 'bg-amber-100 text-amber-700', 'Perbaikan jalur distribusi': 'bg-orange-100 text-orange-700', 'Perbaikan sambungan rumah': 'bg-rose-100 text-rose-700', 'Perawatan reservoar': 'bg-sky-100 text-sky-700', 'Lainnya': 'bg-violet-100 text-violet-700' };
+const TABS = [['beranda', 'Beranda', 'fa-house'], ['tagihan', 'Tagihan', 'fa-file-invoice-dollar'], ['riwayat', 'Riwayat', 'fa-clock-rotate-left'], ['perbaikan', 'Perbaikan', 'fa-screwdriver-wrench'], ['aduan', 'Aduan', 'fa-bullhorn']];
+const METODE = [['QRIS', 'fa-qrcode', 'Semua e-wallet & mobile banking', 'qr'], ['Virtual Account BCA', 'fa-building-columns', 'Transfer ke nomor VA', 'va'], ['Virtual Account BRI', 'fa-building-columns', 'Transfer ke nomor VA', 'va'], ['Virtual Account Mandiri', 'fa-building-columns', 'Transfer ke nomor VA', 'va'], ['GoPay', 'fa-wallet', 'Bayar lewat aplikasi Gojek', 'app'], ['ShopeePay', 'fa-wallet', 'Bayar lewat aplikasi Shopee', 'app'], ['Indomaret / Alfamart', 'fa-store', 'Bayar tunai di gerai', 'kode']];
+const NAV_MQ = '(max-width: 767px)';
+async function post(body) {
+  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('Koneksi bermasalah (' + r.status + ')');
+  const d = await r.json();
+  if (d.status !== 'success') { const e = new Error(d.message || 'Terjadi kesalahan'); e.code = d.code; throw e; }
+  return d;
+}
+
+function portal() {
+  return {
+    TABS, ADUAN_KAT, ADUAN_CLS, ORD_CLS, KEG_CLS, KEG_JENIS, METODE, STATUS: ['Baru', 'Diteruskan', 'Dikerjakan', 'Selesai'], rp, num,
+    isLoggedIn: false, isNarrow: window.matchMedia(NAV_MQ).matches, mode: 'login', busy: false, refreshing: false, globalLoading: false, loadingTitle: 'Memuat Data Terbaru...', loadingSub: 'Sedang mengisi data dari server...',
+    f: { id: '', email: '', pw: '', pw2: '', kode: '' }, authErr: '', maskedEmail: '', cd: 0, toasts: [], token: '',
+    me: {}, tagihan: [], orders: [], kegiatan: [], perbaikan: [], aduan: [], mode_bayar: 'demo', ts: '', tab: 'beranda', sel: [],
+    detailOpen: false, det: null, adOpen: false, adForm: {}, payOpen: false, pay: { step: 'metode' }, done: { show: false, tipe: 'ok', title: '', msg: '' },
+
+    get authSub() { return { login: 'Masuk untuk melihat tagihan & riwayat pembayaran', daftar: 'Daftar akun pelanggan', lupa: 'Atur ulang password', otp: 'Verifikasi email', reset: 'Buat password baru' }[this.mode]; },
+    get unpaid() { return this.tagihan.filter(t => !t.lunas); },
+    get paid() { return this.tagihan.filter(t => t.lunas); },
+    get totalUnpaid() { return this.unpaid.reduce((s, t) => s + t.total, 0); },
+    get selTotal() { return this.tagihan.filter(t => this.sel.includes(t.id)).reduce((s, t) => s + t.total, 0); },
+
+    init() {
+      const mq = window.matchMedia(NAV_MQ); mq.addEventListener ? mq.addEventListener('change', e => this.isNarrow = e.matches) : mq.addListener(e => this.isNarrow = e.matches);
+      setInterval(() => { if (this.cd > 0) this.cd--; }, 1000);
+      try { const s = JSON.parse(localStorage.getItem(SESI_KEY) || 'null'); if (s && s.token) { this.token = s.token; this.me = s.profil || {}; this.isLoggedIn = true; this.loadData(true); } } catch (e) { localStorage.removeItem(SESI_KEY); }
+      document.documentElement.classList.remove('has-session');
+      this.$watch('tab', () => window.scrollTo({ top: 0 }));
+    },
+    toast(message, type = 'success') { const id = Date.now() + Math.random(); this.toasts.push({ id, message, type }); setTimeout(() => this.toasts = this.toasts.filter(t => t.id !== id), 3800); },
+    go(m) { this.mode = m; this.authErr = ''; this.f.pw = this.f.pw2 = this.f.kode = ''; },
+    icon(list, name) { const x = list.find(k => k[0] === name); return x ? x[1] : 'fa-ellipsis'; },
+    tgl(s) { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/) || String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/); if (!m) return s || '-'; return String(s).includes('-') ? `${+m[3]} ${BLN[+m[2] - 1]} ${m[1]}` : `${+m[1]} ${BLN[+m[2] - 1]} ${m[3]}`; },
+
+    /* ----- auth ----- */
+    async run(fn) { this.authErr = ''; this.busy = true; try { await fn(); } catch (e) { this.authErr = e.message; } finally { this.busy = false; } },
+    startSesi(d) { this.token = d.token; this.me = d.profil; localStorage.setItem(SESI_KEY, JSON.stringify({ token: d.token, profil: d.profil })); this.isLoggedIn = true; this.tab = 'beranda'; this.f = { id: '', email: '', pw: '', pw2: '', kode: '' }; this.loadData(true); },
+    doLogin() { return this.run(async () => this.startSesi(await post({ action: 'pelangganLogin', Pelanggan_Id: this.f.id, Password: this.f.pw }))); },
+    doDaftar() { return this.run(async () => {
+      if (this.f.pw !== this.f.pw2) throw new Error('Ulangi password tidak sama.');
+      const d = await post({ action: 'pelangganDaftar', Pelanggan_Id: this.f.id, Email: this.f.email, Password: this.f.pw });
+      this.maskedEmail = d.email; this.cd = 60; this.mode = 'otp'; this.f.kode = ''; this.toast(d.message, 'info'); }); },
+    doVerifDaftar() { return this.run(async () => { const d = await post({ action: 'pelangganVerifikasiDaftar', Pelanggan_Id: this.f.id, Kode: this.f.kode }); this.toast('Pendaftaran berhasil. Selamat datang!'); this.startSesi(d); }); },
+    doLupa() { return this.run(async () => { const d = await post({ action: 'pelangganLupa', Pelanggan_Id: this.f.id }); this.maskedEmail = d.email; this.cd = 60; this.mode = 'reset'; this.f.kode = ''; this.toast(d.message, 'info'); }); },
+    doReset() { return this.run(async () => {
+      if (this.f.pw !== this.f.pw2) throw new Error('Ulangi password tidak sama.');
+      const d = await post({ action: 'pelangganReset', Pelanggan_Id: this.f.id, Kode: this.f.kode, Password: this.f.pw }); const id = this.f.id; this.go('login'); this.f.id = id; this.toast(d.message); }); },
+    resendOtp() { return this.run(async () => {
+      const d = this.mode === 'otp' ? await post({ action: 'pelangganDaftar', Pelanggan_Id: this.f.id, Email: this.f.email, Password: this.f.pw }) : await post({ action: 'pelangganLupa', Pelanggan_Id: this.f.id });
+      this.cd = 60; this.toast(d.message, 'info'); }); },
+    logout() { localStorage.removeItem(SESI_KEY); this.isLoggedIn = false; this.token = ''; this.tagihan = []; this.aduan = []; this.sel = []; this.mode = 'login'; this.closeAll(); this.toast('Anda telah keluar.', 'info'); },
+    sesiHabis(e) { if (e && e.code === 'SESI') { this.logout(); this.authErr = e.message; return true; } return false; },
+
+    /* ----- data ----- */
+    async loadData(initial) {
+      if (initial) { this.globalLoading = true; } else this.refreshing = true;
+      try {
+        const d = await post({ action: 'pelangganData', token: this.token });
+        Object.assign(this, { me: d.profil, tagihan: d.tagihan, orders: d.orders, kegiatan: d.kegiatan, perbaikan: d.perbaikan, aduan: d.aduan, mode_bayar: d.mode, ts: d.ts });
+        this.sel = this.sel.filter(id => this.unpaid.some(t => t.id === id));
+        if (!initial) this.toast('Data diperbarui.', 'info');
+      } catch (e) { if (!this.sesiHabis(e)) this.toast(e.message, 'error'); }
+      finally { this.globalLoading = false; this.refreshing = false; }
+    },
+    toggle(id) { this.sel = this.sel.includes(id) ? this.sel.filter(x => x !== id) : [...this.sel, id]; },
+    selAll() { this.sel = this.unpaid.map(t => t.id); },
+    openDetail(t) { this.det = t; this.detailOpen = true; },
+    closeAll() { this.detailOpen = this.adOpen = this.payOpen = this.done.show = false; },
+
+    /* ----- pembayaran ----- */
+    async bayar() {
+      if (!this.sel.length || this.busy) return; this.busy = true;
+      try {
+        const d = await post({ action: 'pelangganBayar', token: this.token, ids: this.sel });
+        if (d.mode === 'demo') { this.pay = { ...d, step: 'metode', metode: '', tipe: '', kode: '' }; this.payOpen = true; }
+        else {
+          await this.loadSnap(d.snap_js, d.client_key);
+          const after = () => this.cekBayar(d.order_id, true);
+          window.snap.pay(d.snap_token, { onSuccess: after, onPending: after, onError: after, onClose: after });
+        }
+      } catch (e) { if (!this.sesiHabis(e)) this.toast(e.message, 'error'); }
+      finally { this.busy = false; }
+    },
+    loadSnap(url, key) { return new Promise((res, rej) => { if (window.snap) return res(); const s = document.createElement('script'); s.src = url; s.setAttribute('data-client-key', key); s.onload = res; s.onerror = () => rej(new Error('Gagal memuat Midtrans. Periksa koneksi.')); document.head.appendChild(s); }); },
+    payPilih(m) { const r = () => String(Math.floor(Math.random() * 1e10)).padStart(10, '0'); this.pay = { ...this.pay, step: 'bayar', metode: m[0], tipe: m[3], kode: m[3] === 'va' ? '8277' + r() : (m[3] === 'kode' ? 'BUM' + r().slice(0, 7) : '') }; },
+    async payHasil(hasil) {
+      this.busy = true;
+      try {
+        const d = await post({ action: 'pelangganBayarDemo', token: this.token, order_id: this.pay.order_id, hasil, metode: this.pay.metode });
+        this.payOpen = false; this.sel = []; await this.loadData(false); this.tampilHasil(d.hasil, this.pay.total);
+      } catch (e) { this.toast(e.message, 'error'); } finally { this.busy = false; }
+    },
+    payClose() { this.payOpen = false; this.loadData(false); },
+    async cekBayar(orderId, silent) {
+      try { const d = await post({ action: 'pelangganCekBayar', token: this.token, order_id: orderId }); await this.loadData(false); this.tampilHasil(d.hasil); this.sel = []; }
+      catch (e) { if (!this.sesiHabis(e)) this.toast(e.message, 'error'); }
+    },
+    tampilHasil(h, total) {
+      const m = { Berhasil: ['ok', 'Pembayaran berhasil', 'Terima kasih! Tagihan Anda sudah tercatat lunas.' + (this.mode_bayar === 'demo' ? ' (Simulasi uji coba)' : '')], Menunggu: ['wait', 'Menunggu pembayaran', 'Pembayaran belum kami terima. Selesaikan pembayaran, lalu tekan "Cek status" bila belum berubah.'], Gagal: ['fail', 'Pembayaran gagal', 'Pembayaran tidak berhasil. Anda dapat mencoba lagi.'], Kedaluwarsa: ['fail', 'Pembayaran kedaluwarsa', 'Batas waktu pembayaran habis. Silakan buat pembayaran baru.'] }[h] || ['wait', h, ''];
+      this.done = { show: true, tipe: m[0], title: m[1], msg: m[2] };
+    },
+    fakeQr(seed) {
+      let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const n = 25, cell = 4; let out = '';
+      const fin = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        let on; if (fin(x, y)) { const r = (x < 7 ? x : x - (n - 7)), q = (y < 7 ? y : y - (n - 7)); on = r === 0 || r === 6 || q === 0 || q === 6 || (r > 1 && r < 5 && q > 1 && q < 5); }
+        else { h = (h * 1664525 + 1013904223) >>> 0; on = (h >>> 16) & 1; }
+        if (on) out += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}"/>`;
+      }
+      return `<svg viewBox="0 0 ${n * cell} ${n * cell}" class="w-full h-full" fill="#001F2E" shape-rendering="crispEdges" role="img" aria-label="QR simulasi">${out}</svg>`;
+    },
+    cetak(t) {
+      const w = window.open('', '_blank', 'width=420,height=640'); if (!w) return this.toast('Izinkan pop-up untuk mencetak.', 'error');
+      const R = (l, v, b) => `<div class="f${b ? ' b' : ''}"><span>${l}</span><span>${v}</span></div>`;
+      const tiers = [['0-10 m³', 0], ['11-20 m³', 1], ['>20 m³', 2]].filter(x => t.k[x[1]] > 0).map(x => R(`${x[0]}: ${num(t.k[x[1]])} x ${num(t.tarif[x[1]])}`, num(t.k[x[1]] * t.tarif[x[1]]))).join('');
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bukti ${esc(t.id)}</title><style>body{font-family:'Courier New',monospace;font-size:12px;max-width:340px;margin:12px auto;color:#000}.c{text-align:center}.f{display:flex;justify-content:space-between;gap:8px}.b{font-weight:bold}hr{border:0;border-top:1px dashed #000}</style></head><body>
+<div class="c b">BUMDesa Mitra Sejahtera</div><div class="c">BUKTI PEMBAYARAN AIR${t.uji ? '<br>(UJI COBA - BUKAN BUKTI SAH)' : ''}</div><hr>
+${R('ID Pelanggan', esc(this.me.Pelanggan_Id))}${R('Nama', esc(this.me.Nama))}${R('RT/RW', esc(this.me.RT) + '/' + esc(this.me.RW))}${R('Periode', esc(t.bulan + ' ' + t.tahun))}${R('Meter', t.meterAwal + ' -> ' + t.meterAkhir)}${R('Pemakaian', t.kub + ' m³')}<hr>
+${tiers}${R('Abodemen', num(t.abodemen))}${R('Administrasi', num(t.admin))}${R('Denda', num(t.denda))}<hr>${R('TOTAL', rp(t.total), 1)}${R('Status', 'LUNAS')}${R('Tgl bayar', esc(t.tglBayar || '-'))}<hr><div class="c">Terima kasih</div></body></html>`);
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+    },
+
+    /* ----- aduan ----- */
+    openAduan() { this.adForm = { Kategori: '', Prioritas: 'Biasa', Lokasi: 'RT ' + (this.me.RT || '-') + ' / RW ' + (this.me.RW || '-'), Telepon: '', Deskripsi: '' }; this.adOpen = true; },
+    async kirimAduan() {
+      if (!this.adForm.Kategori) return this.toast('Pilih jenis aduan.', 'error');
+      this.busy = true;
+      try { const d = await post({ action: 'pelangganAduan', token: this.token, ...this.adForm }); this.adOpen = false; this.toast('Aduan terkirim (' + d.Aduan_Id + ').'); await this.loadData(false); }
+      catch (e) { if (!this.sesiHabis(e)) this.toast(e.message, 'error'); } finally { this.busy = false; }
+    }
+  };
+}
+</script>
+</body>
+</html>
